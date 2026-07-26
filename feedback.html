@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الدعم الفني - Miraco</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #0a0a0f;
+            color: #e3e3e4;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .feedback-container {
+            max-width: 600px;
+            width: 100%;
+            background: #12121a;
+            border-radius: 16px;
+            border: 1px solid #26262e;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+        }
+        .feedback-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #26262e;
+            padding-bottom: 12px;
+        }
+        .feedback-header h2 {
+            font-size: 18px;
+            color: #00c2ff;
+        }
+        .feedback-header .close-btn {
+            background: transparent;
+            border: 1px solid #ff453a44;
+            color: #ff453a;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .feedback-header .close-btn:hover {
+            background: #ff453a15;
+        }
+
+        .chat-box {
+            flex: 1;
+            min-height: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+            background: #0d0d14;
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border: 1px solid #1e1e28;
+        }
+        .chat-message {
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+        .chat-message.user {
+            background: #00c2ff22;
+            border: 1px solid #00c2ff55;
+            align-self: flex-end;
+            color: #cceeff;
+        }
+        .chat-message.ai {
+            background: #1e1e2a;
+            border: 1px solid #333344;
+            align-self: flex-start;
+            color: #d1d1d6;
+        }
+        .chat-message.ai .typing {
+            display: flex;
+            gap: 4px;
+        }
+        .chat-message.ai .typing span {
+            width: 6px;
+            height: 6px;
+            background: #00c2ff;
+            border-radius: 50%;
+            animation: typing 1.2s infinite;
+        }
+        .chat-message.ai .typing span:nth-child(2) { animation-delay: 0.2s; }
+        .chat-message.ai .typing span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing {
+            0%, 60%, 100% { opacity: 0.2; transform: translateY(0); }
+            30% { opacity: 1; transform: translateY(-6px); }
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            background: #0d0d14;
+            border: 1px solid #26262e;
+            border-radius: 10px;
+            padding: 6px 6px 6px 16px;
+        }
+        .input-area select {
+            background: #1a1a22;
+            color: #d1d1d6;
+            border: 1px solid #333344;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 11px;
+            outline: none;
+            flex-shrink: 0;
+        }
+        .input-area input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #fff;
+            padding: 10px 0;
+            font-size: 13px;
+            outline: none;
+        }
+        .input-area input::placeholder {
+            color: #666;
+        }
+        .input-area button {
+            background: #00c2ff;
+            color: #000;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+        .input-area button:hover {
+            background: #00aadd;
+            transform: scale(1.02);
+        }
+        .input-area button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .support-footer {
+            font-size: 11px;
+            color: #666;
+            text-align: center;
+            border-top: 1px solid #1a1a22;
+            padding-top: 12px;
+        }
+        .support-footer span {
+            color: #00c2ff;
+            cursor: pointer;
+        }
+
+        /* استجابة للهواتف */
+        @media (max-width: 480px) {
+            .feedback-container { padding: 16px; }
+            .input-area { flex-wrap: wrap; }
+            .input-area select { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="feedback-container" id="feedbackContainer">
+    <!-- الرأس -->
+    <div class="feedback-header">
+        <h2>💬 الدعم الفني</h2>
+        <button class="close-btn" onclick="window.parent?.navigateTo?.('home') || window.location.href='../index.html'">✕ إغلاق</button>
+    </div>
+
+    <!-- صندوق المحادثة -->
+    <div class="chat-box" id="chatBox">
+        <div class="chat-message ai">
+            👋 مرحباً! أنا مساعد Miraco. اكتب مشكلتك أو ملاحظتك وسأحاول مساعدتك فوراً.
+        </div>
+    </div>
+
+    <!-- منطقة الإدخال -->
+    <div class="input-area">
+        <select id="issueType">
+            <option value="technical">🛠️ مشكلة تقنية</option>
+            <option value="suggestion">💡 اقتراح</option>
+            <option value="bug">🐞 خطأ برمجي (Bug)</option>
+            <option value="feature">✨ طلب ميزة جديدة</option>
+            <option value="other">📌 أخرى</option>
+        </select>
+        <input type="text" id="userMessageInput" placeholder="اكتب مشكلتك بالتفصيل..." autocomplete="off">
+        <button id="sendMsgBtn">إرسال ➤</button>
+    </div>
+
+    <div class="support-footer">
+        سيتم الرد على طلبك خلال 24 ساعة. <span onclick="alert('سيتم التواصل مع فريق الدعم قريباً.')">📩 تواصل معنا</span>
+    </div>
+</div>
+
+<script>
+    (function() {
+        'use strict';
+
+        const chatBox = document.getElementById('chatBox');
+        const userInput = document.getElementById('userMessageInput');
+        const sendBtn = document.getElementById('sendMsgBtn');
+        const issueType = document.getElementById('issueType');
+
+        // ============================================================
+        // 1. إرسال رسالة المستخدم
+        // ============================================================
+        function sendMessage() {
+            const msg = userInput.value.trim();
+            if (!msg) return;
+
+            // إضافة رسالة المستخدم
+            appendMessage(msg, 'user');
+            userInput.value = '';
+            sendBtn.disabled = true;
+
+            // إظهار مؤشر الكتابة
+            const typingId = appendTypingIndicator();
+
+            // محاكاة استجابة AI
+            setTimeout(() => {
+                // إزالة مؤشر الكتابة
+                removeTypingIndicator(typingId);
+
+                // إرسال الطلب إلى "المدير" (StateManager / LocalStorage)
+                const ticket = {
+                    id: Date.now(),
+                    type: issueType.value,
+                    message: msg,
+                    timestamp: new Date().toISOString(),
+                    status: 'pending',
+                    user: 'المستخدم',
+                    reply: null
+                };
+                // تخزين التذكرة في LocalStorage (لمحاكاة وصولها إلى المدير)
+                const tickets = JSON.parse(localStorage.getItem('miraco_support_tickets') || '[]');
+                tickets.push(ticket);
+                localStorage.setItem('miraco_support_tickets', JSON.stringify(tickets));
+
+                // رد AI التلقائي
+                const aiReply = getAIReply(issueType.value, msg);
+                appendMessage(aiReply, 'ai');
+                sendBtn.disabled = false;
+
+                // إرسال إشعار إلى المدير (محاكاة)
+                console.log('📩 تم إرسال تذكرة الدعم:', ticket);
+                console.log('📌 إجمالي التذاكر:', tickets.length);
+
+            }, 1500);
+        }
+
+        // ============================================================
+        // 2. دوال مساعدة للـ UI
+        // ============================================================
+        function appendMessage(text, sender) {
+            const div = document.createElement('div');
+            div.className = `chat-message ${sender}`;
+            div.textContent = text;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            return div;
+        }
+
+        function appendTypingIndicator() {
+            const div = document.createElement('div');
+            div.className = 'chat-message ai';
+            div.innerHTML = `
+                <div class="typing">
+                    <span></span><span></span><span></span>
+                </div>
+            `;
+            div.id = 'typing-' + Date.now();
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            return div.id;
+        }
+
+        function removeTypingIndicator(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        // ============================================================
+        // 3. ردود AI التلقائية
+        // ============================================================
+        function getAIReply(type, msg) {
+            const replies = {
+                technical: 'شكراً لتواصلك. سيتم فحص المشكلة التقنية التي ذكرتها. يرجى الانتظار قليلاً وسنعود إليك قريباً.',
+                suggestion: 'نقدر اقتراحك! سيتم دراسته من قبل فريق التطوير. شكراً لك على مساعدتنا في تحسين Miraco.',
+                bug: 'تم تسجيل الخطأ البرمجي. فريقنا يعمل على إصلاحه في أقرب وقت. شكراً لإبلاغك.',
+                feature: 'فكرة رائعة! سنضعها في قائمة الميزات المستقبلية. تابع تحديثاتنا.',
+                other: 'شكراً لتواصلك. سيتم الرد على استفسارك في أقرب وقت.'
+            };
+            return replies[type] || replies.other;
+        }
+
+        // ============================================================
+        // 4. أحداث
+        // ============================================================
+        sendBtn.addEventListener('click', sendMessage);
+        userInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        // ============================================================
+        // 5. تحميل التذاكر السابقة (للمدير)
+        // ============================================================
+        // يمكن عرضها في لوحة تحكم منفصلة لاحقاً
+        const existingTickets = JSON.parse(localStorage.getItem('miraco_support_tickets') || '[]');
+        console.log('📋 تذاكر الدعم السابقة:', existingTickets.length);
+
+        console.log('✅ صفحة الدعم جاهزة مع AI ومدير التذاكر.');
+    })();
+</script>
+</body>
+</html>

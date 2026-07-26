@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إنشاء حساب - Miraco</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #0a0a0f;
+            color: #e3e3e4;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .signup-container {
+            background: #12121a;
+            border: 1px solid #26262e;
+            border-radius: 16px;
+            padding: 40px;
+            width: 380px;
+            max-width: 100%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+        }
+        .signup-container h1 {
+            color: #00c2ff;
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+        .signup-container .subtitle {
+            color: #888;
+            font-size: 13px;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .input-group {
+            margin-bottom: 16px;
+        }
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            color: #aaa;
+            margin-bottom: 4px;
+        }
+        .input-group input {
+            width: 100%;
+            background: #0d0d14;
+            border: 1px solid #26262e;
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+        }
+        .input-group input:focus {
+            border-color: #00c2ff;
+        }
+        .btn-signup {
+            width: 100%;
+            background: #00c2ff;
+            color: #000;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 8px;
+        }
+        .btn-signup:hover {
+            background: #00aadd;
+        }
+        .btn-signup:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .error-msg {
+            color: #ff453a;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 12px;
+            display: none;
+        }
+        .loading-text {
+            color: #888;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 12px;
+            display: none;
+        }
+        .switch-link {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 13px;
+            color: #888;
+        }
+        .switch-link a {
+            color: #00c2ff;
+            text-decoration: none;
+        }
+        .switch-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="signup-container">
+    <h1>🎬 Miraco</h1>
+    <p class="subtitle">أنشئ حسابك مجاناً</p>
+
+    <div class="input-group">
+        <label>الاسم (سيظهر في ملفك الشخصي)</label>
+        <input type="text" id="signupName" placeholder="أحمد العمري">
+    </div>
+    <div class="input-group">
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="signupEmail" placeholder="example@email.com">
+    </div>
+    <div class="input-group">
+        <label>كلمة المرور (6 أحرف على الأقل)</label>
+        <input type="password" id="signupPassword" placeholder="••••••••">
+    </div>
+
+    <button class="btn-signup" id="signupBtn">إنشاء حساب</button>
+
+    <div class="error-msg" id="errorMsg">⚠️ حدث خطأ. حاول مرة أخرى.</div>
+    <div class="loading-text" id="loadingText">⏳ جارٍ إنشاء الحساب...</div>
+
+    <div class="switch-link">
+        لديك حساب بالفعل؟ <a href="login.html">تسجيل الدخول</a>
+    </div>
+</div>
+
+<!-- Firebase + UserAuth -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script src="../js/core/user_auth.js"></script>
+
+<script>
+    (function() {
+        const signupBtn = document.getElementById('signupBtn');
+        const nameInput = document.getElementById('signupName');
+        const emailInput = document.getElementById('signupEmail');
+        const passInput = document.getElementById('signupPassword');
+        const errorMsg = document.getElementById('errorMsg');
+        const loadingText = document.getElementById('loadingText');
+
+        signupBtn.addEventListener('click', async function() {
+            const name = nameInput.value.trim();
+            const email = emailInput.value.trim();
+            const password = passInput.value.trim();
+
+            if (!name || !email || !password) {
+                errorMsg.textContent = '⚠️ يرجى ملء جميع الحقول.';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            if (password.length < 6) {
+                errorMsg.textContent = '⚠️ كلمة المرور يجب أن تكون 6 أحرف على الأقل.';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            signupBtn.disabled = true;
+            signupBtn.textContent = '⏳ جارٍ الإنشاء...';
+            errorMsg.style.display = 'none';
+            loadingText.style.display = 'block';
+
+            try {
+                const result = await UserAuth.createUser(email, password, name);
+                if (result.success) {
+                    // تخزين اسم المستخدم في LocalStorage
+                    localStorage.setItem('miraco_user_name', name);
+                    window.location.href = '../index.html';
+                } else {
+                    errorMsg.textContent = result.message || '⚠️ فشل إنشاء الحساب.';
+                    errorMsg.style.display = 'block';
+                }
+            } catch (err) {
+                errorMsg.textContent = '⚠️ خطأ في الاتصال. حاول مرة أخرى.';
+                errorMsg.style.display = 'block';
+                console.error(err);
+            }
+
+            signupBtn.disabled = false;
+            signupBtn.textContent = 'إنشاء حساب';
+            loadingText.style.display = 'none';
+        });
+
+        passInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') signupBtn.click();
+        });
+    })();
+</script>
+</body>
+</html>

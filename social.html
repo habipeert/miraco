@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التواصل - Miraco</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #0a0a0f;
+            color: #e3e3e4;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .social-container {
+            max-width: 700px;
+            width: 100%;
+            background: #12121a;
+            border-radius: 16px;
+            border: 1px solid #26262e;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+        }
+        .social-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #26262e;
+            padding-bottom: 12px;
+        }
+        .social-header h2 {
+            font-size: 18px;
+            color: #00c2ff;
+        }
+        .social-header .close-btn {
+            background: transparent;
+            border: 1px solid #ff453a44;
+            color: #ff453a;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .social-header .close-btn:hover {
+            background: #ff453a15;
+        }
+
+        /* شريط البحث */
+        .search-bar {
+            display: flex;
+            gap: 10px;
+        }
+        .search-bar input {
+            flex: 1;
+            background: #0d0d14;
+            border: 1px solid #26262e;
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: #fff;
+            font-size: 13px;
+            outline: none;
+        }
+        .search-bar input::placeholder {
+            color: #666;
+        }
+        .search-bar button {
+            background: #00c2ff;
+            color: #000;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .search-bar button:hover {
+            background: #00aadd;
+        }
+
+        /* قائمة الأصدقاء */
+        .friends-section h3 {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 8px;
+        }
+        .friends-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .friend-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0d0d14;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid #1a1a24;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .friend-item:hover {
+            background: #181822;
+            border-color: #00c2ff44;
+        }
+        .friend-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .friend-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #00c2ff33;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #00c2ff;
+        }
+        .friend-name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .friend-last-msg {
+            font-size: 12px;
+            color: #888;
+            max-width: 150px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .friend-time {
+            font-size: 10px;
+            color: #555;
+            margin-right: 10px;
+        }
+
+        /* اقتراحات الأصدقاء */
+        .suggestions-section {
+            border-top: 1px solid #1a1a24;
+            padding-top: 14px;
+        }
+        .suggestions-section h3 {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 8px;
+        }
+        .suggestion-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0d0d14;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid #1a1a24;
+            margin-bottom: 4px;
+        }
+        .suggestion-item .friend-info {
+            gap: 10px;
+        }
+        .suggestion-item .add-btn {
+            background: #00c2ff22;
+            color: #00c2ff;
+            border: 1px solid #00c2ff55;
+            padding: 4px 14px;
+            border-radius: 6px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .suggestion-item .add-btn:hover {
+            background: #00c2ff44;
+        }
+
+        /* نافذة الرسائل (مودال) */
+        .chat-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        .chat-modal.open {
+            display: flex;
+        }
+        .chat-modal .modal-box {
+            background: #12121a;
+            border: 1px solid #26262e;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 500px;
+            padding: 20px;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .chat-modal .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #26262e;
+            padding-bottom: 10px;
+        }
+        .chat-modal .modal-header h3 {
+            color: #00c2ff;
+            font-size: 16px;
+        }
+        .chat-modal .modal-header .close-modal {
+            background: transparent;
+            border: none;
+            color: #ff453a;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .chat-modal .messages-box {
+            flex: 1;
+            min-height: 150px;
+            max-height: 300px;
+            overflow-y: auto;
+            background: #0d0d14;
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .chat-modal .messages-box .msg {
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            max-width: 80%;
+        }
+        .chat-modal .messages-box .msg.sent {
+            background: #00c2ff22;
+            border: 1px solid #00c2ff55;
+            align-self: flex-end;
+            color: #cceeff;
+        }
+        .chat-modal .messages-box .msg.received {
+            background: #1e1e2a;
+            border: 1px solid #333344;
+            align-self: flex-start;
+            color: #d1d1d6;
+        }
+        .chat-modal .msg-input-area {
+            display: flex;
+            gap: 8px;
+        }
+        .chat-modal .msg-input-area input {
+            flex: 1;
+            background: #0d0d14;
+            border: 1px solid #26262e;
+            border-radius: 8px;
+            padding: 10px;
+            color: #fff;
+            outline: none;
+        }
+        .chat-modal .msg-input-area button {
+            background: #00c2ff;
+            color: #000;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        @media (max-width: 480px) {
+            .social-container { padding: 16px; }
+            .friend-last-msg { max-width: 80px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="social-container">
+    <!-- الرأس -->
+    <div class="social-header">
+        <h2>👥 التواصل</h2>
+        <button class="close-btn" onclick="window.parent?.navigateTo?.('home') || window.location.href='../index.html'">✕ إغلاق</button>
+    </div>
+
+    <!-- شريط البحث -->
+    <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="🔍 ابحث عن أصدقاء أو مجموعات..." autocomplete="off">
+        <button id="searchBtn">بحث</button>
+    </div>
+
+    <!-- قائمة الأصدقاء -->
+    <div class="friends-section">
+        <h3>📨 أصدقاؤك</h3>
+        <div class="friends-list" id="friendsList">
+            <!-- يتم تعبئتها بواسطة JavaScript -->
+        </div>
+    </div>
+
+    <!-- اقتراحات أصدقاء جدد -->
+    <div class="suggestions-section">
+        <h3>👤 اقتراحات أصدقاء جدد</h3>
+        <div id="suggestionsList">
+            <!-- يتم تعبئتها بواسطة JavaScript -->
+        </div>
+    </div>
+</div>
+
+<!-- نافذة المحادثة (مودال) -->
+<div class="chat-modal" id="chatModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 id="chatFriendName">✉️ المحادثة</h3>
+            <button class="close-modal" id="closeChatModal">✕</button>
+        </div>
+        <div class="messages-box" id="messagesBox">
+            <!-- الرسائل ستظهر هنا -->
+        </div>
+        <div class="msg-input-area">
+            <input type="text" id="chatMsgInput" placeholder="اكتب رسالة..." autocomplete="off">
+            <button id="sendChatMsgBtn">إرسال</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        'use strict';
+
+        // ============================================================
+        // 1. بيانات وهمية (سيتم استبدالها بـ API لاحقاً)
+        // ============================================================
+        const friendsData = [
+            { id: 1, name: 'أحمد العمري', lastMsg: 'متى ننتهي من التعديل؟', time: '10:30', avatar: '👤' },
+            { id: 2, name: 'سارة البلوي', lastMsg: 'شكراً على المساعدة 🙏', time: 'أمس', avatar: '👩' },
+            { id: 3, name: 'محمد الجبر', lastMsg: 'الفيديو جاهز للرفع', time: 'أمس', avatar: '👤' },
+            { id: 4, name: 'نورة السبيعي', lastMsg: 'هل لديك وقت للمراجعة؟', time: 'يومين', avatar: '👩' },
+        ];
+
+        const suggestionsData = [
+            { id: 5, name: 'خالد السالم', avatar: '👤', mutualFriends: 3 },
+            { id: 6, name: 'منى العتيبي', avatar: '👩', mutualFriends: 5 },
+            { id: 7, name: 'عبدالله الفهد', avatar: '👤', mutualFriends: 2 },
+            { id: 8, name: 'ليلى المقبل', avatar: '👩', mutualFriends: 4 },
+        ];
+
+        // ============================================================
+        // 2. عرض قائمة الأصدقاء
+        // ============================================================
+        function renderFriends(list) {
+            const container = document.getElementById('friendsList');
+            container.innerHTML = '';
+            list.forEach(friend => {
+                const div = document.createElement('div');
+                div.className = 'friend-item';
+                div.innerHTML = `
+                    <div class="friend-info">
+                        <div class="friend-avatar">${friend.avatar}</div>
+                        <div>
+                            <div class="friend-name">${friend.name}</div>
+                            <div class="friend-last-msg">${friend.lastMsg}</div>
+                        </div>
+                    </div>
+                    <div class="friend-time">${friend.time}</div>
+                `;
+                div.addEventListener('click', () => openChat(friend));
+                container.appendChild(div);
+            });
+        }
+
+        // ============================================================
+        // 3. عرض اقتراحات الأصدقاء
+        // ============================================================
+        function renderSuggestions(list) {
+            const container = document.getElementById('suggestionsList');
+            container.innerHTML = '';
+            list.forEach(suggestion => {
+                const div = document.createElement('div');
+                div.className = 'suggestion-item';
+                div.innerHTML = `
+                    <div class="friend-info">
+                        <div class="friend-avatar">${suggestion.avatar}</div>
+                        <div>
+                            <div class="friend-name">${suggestion.name}</div>
+                            <div style="font-size:11px; color:#888;">${suggestion.mutualFriends} أصدقاء مشتركين</div>
+                        </div>
+                    </div>
+                    <button class="add-btn" data-id="${suggestion.id}">➕ إضافة</button>
+                `;
+                container.appendChild(div);
+            });
+
+            // ربط زر الإضافة
+            container.querySelectorAll('.add-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const name = this.closest('.suggestion-item').querySelector('.friend-name').textContent;
+                    alert(`✅ تم إرسال طلب صداقة إلى ${name}`);
+                    this.textContent = '✔️ تم';
+                    this.disabled = true;
+                    this.style.opacity = '0.5';
+                });
+            });
+        }
+
+        // ============================================================
+        // 4. فتح نافذة المحادثة
+        // ============================================================
+        const chatModal = document.getElementById('chatModal');
+        const messagesBox = document.getElementById('messagesBox');
+        const chatFriendName = document.getElementById('chatFriendName');
+        const chatMsgInput = document.getElementById('chatMsgInput');
+        const sendChatBtn = document.getElementById('sendChatMsgBtn');
+        const closeChatBtn = document.getElementById('closeChatModal');
+
+        let currentFriend = null;
+        let chatMessages = {};
+
+        function openChat(friend) {
+            currentFriend = friend;
+            chatFriendName.textContent = `✉️ ${friend.name}`;
+            // تحميل الرسائل المحفوظة (إن وجدت)
+            if (!chatMessages[friend.id]) {
+                chatMessages[friend.id] = [
+                    { text: `مرحباً ${friend.name}! كيف يمكنني مساعدتك؟`, sent: false },
+                    { text: `أنا بحاجة إلى تعديل الفيديو النهائي.`, sent: true },
+                ];
+            }
+            renderMessages(chatMessages[friend.id]);
+            chatModal.classList.add('open');
+            chatMsgInput.focus();
+        }
+
+        function renderMessages(messages) {
+            messagesBox.innerHTML = '';
+            messages.forEach(msg => {
+                const div = document.createElement('div');
+                div.className = `msg ${msg.sent ? 'sent' : 'received'}`;
+                div.textContent = msg.text;
+                messagesBox.appendChild(div);
+            });
+            messagesBox.scrollTop = messagesBox.scrollHeight;
+        }
+
+        // إرسال رسالة من نافذة المحادثة
+        function sendChatMessage() {
+            const text = chatMsgInput.value.trim();
+            if (!text || !currentFriend) return;
+            chatMessages[currentFriend.id].push({ text, sent: true });
+            renderMessages(chatMessages[currentFriend.id]);
+            chatMsgInput.value = '';
+
+            // محاكاة رد تلقائي
+            setTimeout(() => {
+                const reply = `شكراً لرسالتك! سأراجع طلبك وأعود إليك قريباً.`;
+                chatMessages[currentFriend.id].push({ text: reply, sent: false });
+                renderMessages(chatMessages[currentFriend.id]);
+            }, 1000);
+        }
+
+        // ============================================================
+        // 5. البحث عن أصدقاء
+        // ============================================================
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+
+        function searchFriends(query) {
+            const filtered = friendsData.filter(f =>
+                f.name.includes(query) || f.lastMsg.includes(query)
+            );
+            renderFriends(filtered);
+            if (filtered.length === 0) {
+                document.getElementById('friendsList').innerHTML =
+                    '<div style="color:#888; text-align:center; padding:20px;">❌ لا توجد نتائج</div>';
+            }
+        }
+
+        searchBtn.addEventListener('click', () => {
+            const query = searchInput.value.trim();
+            if (query) searchFriends(query);
+            else renderFriends(friendsData);
+        });
+
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') searchBtn.click();
+        });
+
+        // ============================================================
+        // 6. أحداث النافذة المنبثقة
+        // ============================================================
+        closeChatBtn.addEventListener('click', () => chatModal.classList.remove('open'));
+        chatModal.addEventListener('click', (e) => {
+            if (e.target === chatModal) chatModal.classList.remove('open');
+        });
+
+        sendChatBtn.addEventListener('click', sendChatMessage);
+        chatMsgInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') sendChatMessage();
+        });
+
+        // ============================================================
+        // 7. التهيئة
+        // ============================================================
+        renderFriends(friendsData);
+        renderSuggestions(suggestionsData);
+
+        console.log('✅ صفحة التواصل جاهزة (الأصدقاء، الرسائل، الاقتراحات).');
+    })();
+</script>
+</body>
+</html>

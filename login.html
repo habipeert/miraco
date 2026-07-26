@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول - Miraco</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #0a0a0f;
+            color: #e3e3e4;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .login-container {
+            background: #12121a;
+            border: 1px solid #26262e;
+            border-radius: 16px;
+            padding: 40px;
+            width: 380px;
+            max-width: 100%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+        }
+        .login-container h1 {
+            color: #00c2ff;
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+        .login-container .subtitle {
+            color: #888;
+            font-size: 13px;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .input-group {
+            margin-bottom: 16px;
+        }
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            color: #aaa;
+            margin-bottom: 4px;
+        }
+        .input-group input {
+            width: 100%;
+            background: #0d0d14;
+            border: 1px solid #26262e;
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+        }
+        .input-group input:focus {
+            border-color: #00c2ff;
+        }
+        .btn-login {
+            width: 100%;
+            background: #00c2ff;
+            color: #000;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 8px;
+        }
+        .btn-login:hover {
+            background: #00aadd;
+        }
+        .btn-login:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .error-msg {
+            color: #ff453a;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 12px;
+            display: none;
+        }
+        .loading-text {
+            color: #888;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 12px;
+            display: none;
+        }
+        .switch-link {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 13px;
+            color: #888;
+        }
+        .switch-link a {
+            color: #00c2ff;
+            text-decoration: none;
+        }
+        .switch-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-container">
+    <h1>🎬 Miraco</h1>
+    <p class="subtitle">سجل دخولك لبدء التحرير</p>
+
+    <div class="input-group">
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="loginEmail" placeholder="example@email.com">
+    </div>
+    <div class="input-group">
+        <label>كلمة المرور</label>
+        <input type="password" id="loginPassword" placeholder="••••••••">
+    </div>
+
+    <button class="btn-login" id="loginBtn">تسجيل الدخول</button>
+
+    <div class="error-msg" id="errorMsg">⚠️ بريد إلكتروني أو كلمة مرور غير صحيحة.</div>
+    <div class="loading-text" id="loadingText">⏳ جارٍ التحقق...</div>
+
+    <div class="switch-link">
+        ليس لديك حساب؟ <a href="signup.html">إنشاء حساب جديد</a>
+    </div>
+</div>
+
+<!-- Firebase + UserAuth -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="../js/firebase-config.js"></script>
+<script src="../js/core/user_auth.js"></script>
+
+<script>
+    (function() {
+        const loginBtn = document.getElementById('loginBtn');
+        const emailInput = document.getElementById('loginEmail');
+        const passInput = document.getElementById('loginPassword');
+        const errorMsg = document.getElementById('errorMsg');
+        const loadingText = document.getElementById('loadingText');
+
+        loginBtn.addEventListener('click', async function() {
+            const email = emailInput.value.trim();
+            const password = passInput.value.trim();
+
+            if (!email || !password) {
+                errorMsg.textContent = '⚠️ يرجى ملء جميع الحقول.';
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            loginBtn.disabled = true;
+            loginBtn.textContent = '⏳ جارٍ الدخول...';
+            errorMsg.style.display = 'none';
+            loadingText.style.display = 'block';
+
+            try {
+                const result = await UserAuth.login(email, password);
+                if (result.success) {
+                    window.location.href = '../index.html';
+                } else {
+                    errorMsg.textContent = result.message || '⚠️ فشل تسجيل الدخول.';
+                    errorMsg.style.display = 'block';
+                }
+            } catch (err) {
+                errorMsg.textContent = '⚠️ خطأ في الاتصال. حاول مرة أخرى.';
+                errorMsg.style.display = 'block';
+                console.error(err);
+            }
+
+            loginBtn.disabled = false;
+            loginBtn.textContent = 'تسجيل الدخول';
+            loadingText.style.display = 'none';
+        });
+
+        passInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') loginBtn.click();
+        });
+        emailInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') passInput.focus();
+        });
+    })();
+</script>
+</body>
+</html>

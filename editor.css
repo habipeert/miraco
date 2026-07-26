@@ -1,0 +1,159 @@
+/* =========================================================
+   تنسيقات شاشات الهواتف والأجهزة الذكية (Mobile Friendly CapCut Style)
+   ========================================================= */
+
+@media screen and (max-width: 768px) {
+    /* ضبط الهيكل العام ليناسب الشاشة الطولية للهاتف */
+    body {
+        height: 100vh;
+        overflow: hidden;
+        touch-action: manipulation;
+    }
+
+    .editor-layout {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        padding: 2px;
+        gap: 2px;
+    }
+
+    /* 1. الشريط العلوي على الهاتف */
+    .top-navbar {
+        height: 48px;
+        padding: 0 8px;
+        overflow-x: auto;
+        white-space: nowrap;
+        scrollbar-width: none; /* إخفاء شريط التمرير */
+    }
+    .top-navbar::-webkit-scrollbar {
+        display: none;
+    }
+    
+    .nav-group {
+        gap: 6px;
+    }
+
+    .btn-top {
+        padding: 5px 10px;
+        font-size: 10px;
+        border-radius: 4px;
+    }
+
+    .quality-buttons-navbar {
+        padding: 1px;
+    }
+
+    .btn-quality-nav {
+        padding: 2px 6px;
+        font-size: 9px;
+    }
+
+    .filter-select {
+        max-width: 130px;
+        padding: 4px 6px;
+        font-size: 10px;
+    }
+
+    /* 2. منطقة المعاينة ولوحة الخصائص (تصميم CapCut) */
+    .workspace-area {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        gap: 2px;
+    }
+
+    /* شاشة المعاينة تصبح في المنتصف وتستغل الشاشة بحجم ممتاز */
+    .preview-viewport {
+        flex: 1;
+        min-height: 220px;
+        border-radius: 8px;
+    }
+
+    /* لوحة الطبقات تحول لدرج سفلي صغير أو شريط قابل للطي في الهاتف */
+    .properties-panel-area {
+        height: 100px;
+        min-height: 90px;
+        padding: 6px;
+        gap: 4px;
+        border-radius: 6px;
+    }
+
+    .layer-box {
+        padding: 6px 8px;
+        font-size: 10px;
+        margin-bottom: 3px;
+    }
+
+    /* 3. شريط التحكم بالتشغيل والعداد الزمني */
+    .playback-zoom-bar {
+        height: 40px;
+        padding: 0 10px;
+    }
+
+    .playback-controls button {
+        width: 28px;
+        height: 28px;
+        font-size: 11px;
+    }
+
+    .playback-controls .play-center-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 13px;
+    }
+
+    .time-counter {
+        font-size: 10px;
+    }
+
+    /* 4. شريط التايم لاين والمسارات للهاتف */
+    .timeline-area {
+        height: 170px;
+        border-radius: 8px;
+    }
+
+    .moments-markers-bar {
+        height: 22px;
+    }
+
+    .timeline-track-row {
+        height: 42px; /* زيادة الارتفاع لسهولة النقر بالإصبع */
+    }
+
+    .track-icon-label {
+        width: 34px;
+        font-size: 13px;
+    }
+
+    .clip-block {
+        font-size: 9px;
+        padding: 0 6px;
+    }
+
+    /* جعل رأس المؤشر أسهل في السحب واللمس للهاتف */
+    .timeline-playhead-line {
+        width: 4px;
+    }
+
+    .timeline-playhead-line::before {
+        font-size: 12px;
+        top: -4px;
+        left: -4px;
+    }
+
+    /* 5. النوافذ المنبثقة على شكل درُج من الأسفل (Bottom Sheet) */
+    .audio-modal-box,
+    .process-modal-card {
+        width: 92%;
+        max-width: 360px;
+        border-radius: 16px;
+        padding: 16px;
+    }
+
+    .audio-opt-btn {
+        padding: 12px 14px;
+        font-size: 12px;
+    }
+}

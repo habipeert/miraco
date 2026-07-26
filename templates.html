@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>القوالب الجاهزة</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #000000;
+            color: #ffffff;
+            height: 100vh;
+            overflow: hidden;
+            padding: 20px;
+        }
+        .templates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+            height: 100%;
+            overflow-y: auto;
+            padding-bottom: 20px;
+        }
+        .template-card {
+            background: #0a0a0a; border: 1px solid #2a2a2a; padding: 20px;
+            text-align: center; cursor: pointer; transition: 0.3s;
+        }
+        .template-card:hover { border-color: #ffffff; background: #111111; transform: translateY(-3px); }
+        .template-card .icon { font-size: 48px; display: block; }
+        .template-card h4 { color: #ffffff; font-size: 16px; font-weight: 600; }
+        .template-card p { color: #aaaaaa; font-size: 12px; }
+        .template-card button {
+            background: #ffffff; color: #000000; border: none;
+            padding: 5px 18px; font-size: 12px; font-weight: 700;
+            cursor: pointer; margin-top: 8px;
+        }
+        .template-card button:hover { background: #e0e0e0; }
+    </style>
+</head>
+<body>
+    <h3 style="color:#ffffff; margin-bottom:15px;">📁 القوالب الجاهزة</h3>
+    <div class="templates-grid">
+        <div class="template-card"><span class="icon">🌅</span><h4>سفر ومغامرات</h4><p>إضاءة دافئة</p><button onclick="alert('تم تطبيق قالب السفر')">تطبيق</button></div>
+        <div class="template-card"><span class="icon">🎭</span><h4>دراما سينمائية</h4><p>تباين عالٍ</p><button onclick="alert('تم تطبيق قالب الدراما')">تطبيق</button></div>
+        <div class="template-card"><span class="icon">🚀</span><h4>أكشن وخيال</h4><p>ألوان مشبعة</p><button onclick="alert('تم تطبيق قالب الأكشن')">تطبيق</button></div>
+        <div class="template-card"><span class="icon">🌿</span><h4>طبيعة وثائقية</h4><p>ألوان محايدة</p><button onclick="alert('تم تطبيق قالب الطبيعة')">تطبيق</button></div>
+        <div class="template-card"><span class="icon">💍</span><h4>حفلات زفاف</h4><p>ألوان ناعمة</p><button onclick="alert('تم تطبيق قالب الزفاف')">تطبيق</button></div>
+        <div class="template-card"><span class="icon">🌌</span><h4>الفضاء الخارجي</h4><p>ألوان كونية</p><button onclick="alert('تم تطبيق قالب الفضاء')">تطبيق</button></div>
+    </div>
+    <script>
+        console.log('✅ templates.html جاهز ويعمل بشكل مستقل.');
+    </script>
+</body>
+</html>
